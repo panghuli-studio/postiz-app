@@ -43,4 +43,4 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - run: docker push "$IMAGE"
+      - run: docker push --platform linux/amd64 "$IMAGE"
