@@ -1,0 +1,46 @@
+name: Fork image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: fork-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    if: github.repository == 'panghuli-studio/postiz-app' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}:main-${{ github.run_number }}.${{ github.run_attempt }}.0-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Build the upstream production image
+        run: |
+          docker build -f Dockerfile.dev -t "$IMAGE" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --build-arg "NEXT_PUBLIC_VERSION=$(git describe --tags --always)" .
+      - name: Check all three builds and nginx
+        run: |
+          docker run --rm "$IMAGE" sh -ec '
+            nginx -t
+            test -s apps/frontend/.next/BUILD_ID
+            for app in backend orchestrator; do
+              node --check "apps/$app/dist/apps/$app/src/main.js"
+            done'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: docker push "$IMAGE"
