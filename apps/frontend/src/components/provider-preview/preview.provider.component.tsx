@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { FC, MutableRefObject, useEffect, useMemo } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
-import { Providers } from '@gitroom/frontend/components/new-launch/providers/show.all.providers';
+import { findProvider } from '@gitroom/frontend/components/new-launch/providers/show.all.providers';
 import { getProviderSettingsMeta } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
 import {
   IntegrationContext,
@@ -121,7 +121,7 @@ export const ProviderPreviewComponent: FC<ProviderPreviewProps> = ({
   controlRef,
 }) => {
   const meta = useMemo(() => {
-    const entry = Providers.find((p) => p.identifier === provider);
+    const entry = findProvider(provider);
     if (!entry) return null;
     return getProviderSettingsMeta(entry.component);
   }, [provider]);

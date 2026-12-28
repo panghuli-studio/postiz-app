@@ -132,6 +132,7 @@ export class IntegrationsController {
 
   @Get('/list')
   async getIntegrationList(@GetOrgFromRequest() org: Organization) {
+    await this._integrationManager.refreshExternalProviders();
     const list = await this._integrationService.getIntegrationsList(org.id);
 
     // the permissions of channels connected before they were saved, read in
@@ -151,6 +152,7 @@ export class IntegrationsController {
             internalId: p.internalId,
             disabled: p.disabled,
             editor: findIntegration.editor,
+            handoffUrl: findIntegration.handoffUrl,
             stripLinks: !!findIntegration?.stripLinks?.(),
             picture: p.picture || '/no-picture.jpg',
             identifier: p.providerIdentifier,
@@ -261,6 +263,9 @@ export class IntegrationsController {
     @Req() req: Request,
     @Res({ passthrough: true }) response: Response
   ) {
+    if (integration.startsWith('external-')) {
+      await this._integrationManager.refreshExternalProviders();
+    }
     if (
       !this._integrationManager
         .getAllowedSocialsIntegrations()

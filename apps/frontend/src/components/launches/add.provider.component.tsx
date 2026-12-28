@@ -220,10 +220,11 @@ export const CustomVariables: FC<{
       }
       const { url } = await response.json();
       modals.closeAll();
+      const code = Buffer.from(JSON.stringify(data)).toString('base64');
       gotoUrl(
-        `/integrations/social/${identifier}?state=${url}&code=${Buffer.from(
-          JSON.stringify(data)
-        ).toString('base64')}${onboarding ? '&onboarding=true' : ''}`
+        `/integrations/social/${identifier}?state=${url}&code=${encodeURIComponent(
+          code
+        )}${onboarding ? '&onboarding=true' : ''}`
       );
     },
     [variables, onboarding]

@@ -1,4 +1,13 @@
 {
+  "manual_remind_now": "立即提醒",
+  "manual_remind": "设置提醒",
+  "manual_notice": "人工渠道的稿件到点后会回到草稿箱，请在官方编辑器中完成发布。",
+  "manual_channel_notice": "排期只发送提醒。请到官方编辑器添加素材并发布。",
+  "manual_copy": "复制正文",
+  "manual_copied": "已复制正文",
+  "manual_copy_failed": "未能复制正文",
+  "manual_open": "打开官方编辑器",
+  "manual_unavailable": "当前平台不可用",
   "calendar": "日历",
   "webhooks": "Webhook（网络钩子）",
   "webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request": "Webhook 是一种通过 HTTP 请求在 Postiz 中有事件发生时获得通知的方式。",

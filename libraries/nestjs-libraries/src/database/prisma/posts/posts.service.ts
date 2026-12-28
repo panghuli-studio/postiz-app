@@ -98,6 +98,10 @@ export class PostsService {
     return this._postRepository.getPostState(id);
   }
 
+  manualReminder(orgId: string, id: string) {
+    return this._postRepository.manualReminder(orgId, id);
+  }
+
   updatePost(id: string, postId: string, releaseURL: string) {
     return this._postRepository.updatePost(id, postId, releaseURL);
   }
@@ -1190,10 +1194,12 @@ export class PostsService {
       return;
     }
 
+    const workflowName =
+      taskQueue === 'external' ? 'manualPostWorkflow' : 'postWorkflowV113';
     try {
       await this._temporalService.client
         .getRawClient()
-        ?.workflow.start('postWorkflowV113', {
+        ?.workflow.start(workflowName, {
           workflowId: `post_${postId}`,
           taskQueue: 'main',
           workflowIdConflictPolicy: 'TERMINATE_EXISTING',
@@ -1348,6 +1354,19 @@ export class PostsService {
   ): Promise<any[]> {
     const postList = [];
     const batchId = uuidv4();
+
+    for (const post of body.posts) {
+      const id = post.settings?.__type;
+      if (!id?.startsWith('external-')) continue;
+      if (post.value.length !== 1 || body.inter || post.automationId) {
+        throw new BadRequestException(
+          'Manual channels support a single post without repetition or automation'
+        );
+      }
+      if (body.type !== 'draft' && !this._integrationManager.getSocialIntegration(id)?.handoffUrl) {
+        throw new BadRequestException('Manual channel is unavailable');
+      }
+    }
 
     // an automation of another organization or platform is never attached,
     // and one that was deleted since the editor loaded the post is removed

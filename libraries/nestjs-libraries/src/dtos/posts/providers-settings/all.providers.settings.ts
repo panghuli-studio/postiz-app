@@ -11,7 +11,7 @@ import { KickDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings
 import { TwitchDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/twitch.dto';
 import { InstagramDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
 import { LinkedinDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
-import { IsIn } from 'class-validator';
+import { IsIn, ValidateIf } from 'class-validator';
 import { MediumSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/medium.settings.dto';
 import { DevToSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/dev.to.settings.dto';
 import { HashnodeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/hashnode.settings.dto';
@@ -29,6 +29,7 @@ import { ThreadsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-setti
 
 export type ProviderExtension<T extends string, M> = { __type: T } & M;
 export type AllProvidersSettings =
+  | ProviderExtension<`external-${string}`, None>
   | ProviderExtension<'reddit', RedditSettingsDto>
   | ProviderExtension<'lemmy', LemmySettingsDto>
   | ProviderExtension<'youtube', YoutubeSettingsDto>
@@ -108,6 +109,11 @@ export const allProviders = (setEmpty?: any) => {
 };
 
 export class EmptySettings {
+  // Dynamic providers have no per-platform settings class.
+  @ValidateIf(
+    (_, value) =>
+      typeof value !== 'string' || !/^external-[a-z][a-z0-9_]{0,39}$/.test(value)
+  )
   @IsIn(allProviders(EmptySettings).map((p) => p.name), {
     message: `"__type" must be ${allProviders(EmptySettings)
       .map((p) => p.name)
