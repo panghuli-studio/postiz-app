@@ -1033,7 +1033,9 @@ export class IntegrationService {
           'EX',
           !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
             ? 1
-            : 3600
+            : // an empty result can be a failed request, don't keep it for long
+              (analytics.length && integrationProvider.analyticsCache?.()) ||
+                3600
         );
         return analytics;
       } catch (e) {
@@ -1158,6 +1160,16 @@ export class IntegrationService {
     );
 
     if (!getIntegration || !originalIntegration) {
+      return;
+    }
+
+    // the plug comes from the settings of the post: it has to be one of the
+    // platform the post was published on
+    if (
+      !this._integrationManager
+        .getInternalPlugs(originalIntegration.providerIdentifier)
+        .internalPlugs.some((p: any) => p.identifier === data.plugName)
+    ) {
       return;
     }
 
