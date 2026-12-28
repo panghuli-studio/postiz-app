@@ -1,0 +1,32 @@
+name: panghuli ci
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: panghuli-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - if: hashFiles('tests/external-providers.test.cjs') != ''
+        run: npm install -g pnpm@10.6.1 && pnpm install --frozen-lockfile
+      - run: bash .github/panghuli/test.sh
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: bash .github/panghuli/build.sh postiz:check "$(git describe --tags --always)"
