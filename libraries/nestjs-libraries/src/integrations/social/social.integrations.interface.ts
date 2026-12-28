@@ -256,6 +256,7 @@ export interface SocialProvider
     integration: Integration
   ): Promise<PendingCheckResponse>;
   isWeb3?: boolean;
+  handoffUrl?: string;
   isChromeExtension?: boolean;
   extensionCookies?: { name: string; domain: string }[];
   editor: 'none' | 'normal' | 'markdown' | 'html';

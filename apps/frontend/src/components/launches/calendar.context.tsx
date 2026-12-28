@@ -99,6 +99,7 @@ export const CalendarContext = createContext({
 });
 
 export interface Integrations {
+  handoffUrl?: string;
   name: string;
   originalName?: string;
   id: string;

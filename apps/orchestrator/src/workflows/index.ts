@@ -15,6 +15,7 @@ export * from './autopost.workflow';
 export * from './digest.email.workflow';
 export * from './digest.email.workflow.v2';
 export * from './missing.post.workflow';
+export * from './manual.post.workflow';
 export * from './send.email.workflow';
 export * from './refresh.token.workflow';
 export * from './streak.workflow';

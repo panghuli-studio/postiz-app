@@ -20,7 +20,7 @@ import {
   PlatformIcon,
 } from '@gitroom/frontend/components/ui/platform.icon.component';
 import {
-  Providers,
+  findProvider,
   ShowAllProviders,
 } from '@gitroom/frontend/components/new-launch/providers/show.all.providers';
 import { getProviderSettingsMeta } from '@gitroom/frontend/components/new-launch/providers/high.order.provider';
@@ -983,8 +983,19 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     ]
   );
 
+  const hasManualChannel = selectedIntegrations.some((p) =>
+    p.integration.identifier.startsWith('external-')
+  );
+  const onlyManual = hasManualChannel && selectedIntegrations.every((p) =>
+    p.integration.identifier.startsWith('external-')
+  );
+  const postNowLabel = onlyManual
+    ? t('manual_remind_now', 'Remind me now')
+    : t('post_now', 'Post Now');
   const scheduleLabel = dummy
     ? t('create_output', 'Create output')
+    : onlyManual
+    ? t('manual_remind', 'Set reminder')
     : !existingData?.integration
     ? t('add_to_calendar', 'Add to calendar')
     : existingData?.posts?.[0]?.state === 'DRAFT'
@@ -1008,7 +1019,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         ...(!dummy
           ? [
               {
-                label: t('post_now', 'Post Now'),
+                label: postNowLabel,
                 variant: 'secondary' as const,
                 onClick: schedule('now'),
               },
@@ -1031,7 +1042,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     return identifiers.some(
       (identifier) =>
         !!getProviderSettingsMeta(
-          Providers.find((p) => p.identifier === identifier)?.component
+          findProvider(identifier)?.component
         )?.SettingsComponent
     );
   }, [current, selectedIntegrations, integrations]);
@@ -1266,6 +1277,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 className="absolute mobile:static top-0 p-[20px] pe-[8px] mobile:p-[16px] left-0 w-full h-full mobile:h-auto overflow-x-hidden overflow-y-scroll mobile:overflow-y-visible scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner"
               >
                 <ShowAllProviders ref={ref} />
+                {hasManualChannel && (
+                  <p className="my-3 text-sm" role="note">
+                    {t('manual_notice', 'Manual channels return to Drafts at the scheduled time. Publish them in the official editor.')}
+                  </p>
+                )}
               </Scrollable>
             </div>
           </div>
@@ -1384,7 +1400,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     )}
                   >
                     <div className="text-white rounded-[8px] bg-[#D82D7E] h-[44px] w-full flex justify-center items-center post-now">
-                      {t('post_now', 'Post Now')}
+                      {postNowLabel}
                     </div>
                   </button>
                 )}

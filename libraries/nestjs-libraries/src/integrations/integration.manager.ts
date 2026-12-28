@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { ExternalCatalog, ExternalProvider } from './external.provider';
 
 import { Injectable } from '@nestjs/common';
 import { XProvider } from '@gitroom/nestjs-libraries/integrations/social/x.provider';
@@ -89,6 +90,20 @@ export interface SocialPlatform {
 
 @Injectable()
 export class IntegrationManager {
+  private readonly catalog = new ExternalCatalog();
+
+  onModuleInit() {
+    return this.catalog.refresh();
+  }
+
+  async refreshExternalProviders() {
+    await this.catalog.refresh();
+  }
+
+  private get registered(): SocialProvider[] {
+    return [...socialIntegrationList, ...this.catalog.providers];
+  }
+
   // Both are env-driven so cloud and self-hosted instances can differ:
   // HIDDEN_PROVIDERS ("tiktok,x") hides providers from the add-channel screen,
   // MIGRATE_PROVIDERS ("tiktok:tiktok-business") routes a reconnect of the old
@@ -135,9 +150,10 @@ export class IntegrationManager {
   }
 
   async getAllIntegrations() {
+    await this.catalog.refresh();
     return {
       social: await Promise.all(
-        socialIntegrationList
+        this.registered
           .filter((p) => !this.isHiddenProvider(p.identifier))
           .map(async (p) => ({
             name: p.name,
@@ -301,7 +317,7 @@ export class IntegrationManager {
   }
 
   getInternalPlugs(providerName: string) {
-    const p = socialIntegrationList.find((p) => p.identifier === providerName)!;
+    const p = this.getSocialIntegration(providerName);
     return {
       internalPlugs:
         (
@@ -314,7 +330,7 @@ export class IntegrationManager {
   }
 
   getAllowedSocialsIntegrations() {
-    return socialIntegrationList.map((p) => p.identifier);
+    return this.registered.map((p) => p.identifier);
   }
 
   // The providers grouped by platform: the part before the dash, the same one
@@ -356,6 +372,11 @@ export class IntegrationManager {
       .map((p) => p.identifier);
   }
   getSocialIntegration(integration: string): SocialProvider {
-    return socialIntegrationList.find((i) => i.identifier === integration)!;
+    const provider = this.registered.find((i) => i.identifier === integration);
+    // A removed platform must leave existing channels and drafts readable.
+    if (!provider && integration?.startsWith('external-')) {
+      return new ExternalProvider(integration.slice(9));
+    }
+    return provider!;
   }
 }

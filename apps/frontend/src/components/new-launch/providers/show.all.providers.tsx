@@ -41,6 +41,15 @@ import WhopProvider from '@gitroom/frontend/components/new-launch/providers/whop
 import MeweProvider from '@gitroom/frontend/components/new-launch/providers/mewe/mewe.provider';
 import TumblrProvider from '@gitroom/frontend/components/new-launch/providers/tumblr/tumblr.provider';
 
+import ExternalProvider from './external.provider';
+
+export function findProvider(identifier?: string) {
+  if (identifier?.startsWith('external-')) {
+    return { identifier, component: ExternalProvider };
+  }
+  return Providers.find((p) => p.identifier === identifier);
+}
+
 export const Providers = [
   {
     identifier: 'devto',
@@ -246,10 +255,7 @@ export const ShowAllProviders = forwardRef((props, ref) => {
         </IntegrationContext.Provider>
       )}
       {selectedIntegrations.map((integration) => {
-        const { component: ProviderComponent } = Providers.find(
-          (provider) =>
-            provider.identifier === integration.integration.identifier
-        ) || {
+        const { component: ProviderComponent } = findProvider(integration.integration.identifier) || {
           component: Empty,
         };
 

@@ -76,6 +76,9 @@ export class NoAuthIntegrationsController {
     body: ConnectIntegrationDto,
     req: Request
   ) {
+    if (integration.startsWith('external-')) {
+      await this._integrationManager.refreshExternalProviders();
+    }
     if (
       !this._integrationManager
         .getAllowedSocialsIntegrations()

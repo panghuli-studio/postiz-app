@@ -77,6 +77,18 @@ export const PlatformIcon: FC<{
 }) => {
   const mark = brandMarks[identifier || ''];
 
+  if (identifier?.startsWith('external-')) {
+    return (
+      <span
+        aria-hidden="true"
+        className={clsx('inline-flex items-center justify-center bg-newTableHeader text-textColor font-semibold', iconClassName, className)}
+        style={{ width: size, height: size, fontSize: size / 2 }}
+      >
+        {identifier.slice(9, 11).toUpperCase()}
+      </span>
+    );
+  }
+
   if (!mark) {
     return (
       <img

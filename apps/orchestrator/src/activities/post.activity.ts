@@ -123,9 +123,12 @@ export class PostActivity {
         continue;
       }
 
+      const workflowName = post.integration.providerIdentifier.startsWith('external-')
+        ? 'manualPostWorkflow'
+        : 'postWorkflowV113';
       await this._temporalService.client
         .getRawClient()
-        .workflow.signalWithStart('postWorkflowV113', {
+        .workflow.signalWithStart(workflowName, {
           workflowId: `post_${post.id}`,
           taskQueue: 'main',
           signal: 'poke',
@@ -163,6 +166,11 @@ export class PostActivity {
   @ActivityMethod()
   async updatePost(id: string, postId: string, releaseURL: string) {
     await this._postService.updatePost(id, postId, releaseURL);
+  }
+
+  @ActivityMethod()
+  async manualReminder(orgId: string, id: string) {
+    return this._postService.manualReminder(orgId, id);
   }
 
   @ActivityMethod()

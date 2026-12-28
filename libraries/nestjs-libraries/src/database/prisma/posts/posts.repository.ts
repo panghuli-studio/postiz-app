@@ -730,6 +730,31 @@ export class PostsRepository {
     return this.decryptIntegration(post);
   }
 
+  async manualReminder(orgId: string, id: string) {
+    const where = {
+      id,
+      organizationId: orgId,
+      state: 'QUEUE' as const,
+      deletedAt: null,
+      parentPostId: null,
+      integration: { providerIdentifier: { startsWith: 'external-' } },
+    };
+    const post = await this._post.model.post.findFirst({
+      where,
+      select: { publishDate: true, integration: { select: { name: true } } },
+    });
+    if (!post) return;
+    const wait = post.publishDate.getTime() - Date.now();
+    if (wait > 0) return { wait };
+
+    // A reschedule or a concurrent sweep must not consume the same reminder.
+    const result = await this._post.model.post.updateMany({
+      where: { ...where, publishDate: post.publishDate },
+      data: { state: 'DRAFT' },
+    });
+    if (result.count === 1) return { channel: post.integration.name };
+  }
+
   updatePost(id: string, postId: string, releaseURL: string) {
     return this._post.model.post.update({
       where: {
