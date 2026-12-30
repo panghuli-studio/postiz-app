@@ -137,3 +137,19 @@ test('reminders wait, respect cancellation and only claim the same queued draft 
   row = null;
   assert.equal(await remind(), undefined);
 });
+
+test('manual clipboard converts editor HTML to the channel format', () => {
+  const { manualClipboard } = require('../libraries/helpers/src/utils/manual.clipboard');
+  const input = '<p dir="auto">A &amp; B</p><p><strong>第二段</strong><br>换行</p>';
+  assert.deepEqual(manualClipboard(input, 'normal'), {
+    text: 'A & B\n第二段\n换行',
+  });
+  assert.deepEqual(manualClipboard(input, 'markdown'), {
+    text: 'A & B\n**第二段**\n换行',
+  });
+  const rich = manualClipboard(input + '<img src="https://example.com/a.png">', 'html');
+  assert.equal(rich.text, 'A & B\n第二段\n换行');
+  assert.match(rich.html, /<strong>第二段<\/strong>/);
+  assert.doesNotMatch(rich.html, /<img/);
+  assert.equal(manualClipboard('<p></p>', 'normal').text, '');
+});
