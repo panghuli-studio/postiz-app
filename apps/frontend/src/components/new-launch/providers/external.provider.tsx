@@ -5,6 +5,7 @@ import { Button } from '@gitroom/react/form/button';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import copy from 'copy-to-clipboard';
+import { manualClipboard } from '@gitroom/helpers/utils/manual.clipboard';
 import { PostComment, withProvider } from './high.order.provider';
 
 function ManualHandoff() {
@@ -26,7 +27,19 @@ function ManualHandoff() {
           secondary
           disabled={!content}
           onClick={() => {
-            if (copy(content))
+            const { text, html } = manualClipboard(
+              content,
+              integration?.editor
+            );
+            if (
+              text &&
+              copy(text, {
+                format: 'text/plain',
+                onCopy: (data) => {
+                  if (html) (data as DataTransfer).setData('text/html', html);
+                },
+              })
+            )
               toaster.show(t('manual_copied', 'Content copied'), 'success');
             else
               toaster.show(
